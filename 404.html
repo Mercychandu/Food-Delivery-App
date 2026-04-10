@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found - FoodDelivery{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <div class="error-page">
+                <i class="fas fa-search fa-5x text-muted mb-4"></i>
+                <h1 class="display-1 text-danger">404</h1>
+                <h2 class="mb-4">Oops! Page Not Found</h2>
+                <p class="lead mb-4">The page you're looking for doesn't exist or has been moved.</p>
+                <div class="mt-4">
+                    <a href="{{ url_for('index') }}" class="btn btn-danger btn-lg">
+                        <i class="fas fa-home"></i> Back to Home
+                    </a>
+                    <a href="{{ url_for('restaurants') }}" class="btn btn-outline-danger btn-lg ms-2">
+                        Browse Restaurants
+                    </a>
+                </div>
+                
+                <div class="mt-5">
+                    <h5>Looking for something specific?</h5>
+                    <form action="{{ url_for('restaurants') }}" method="get" class="mt-3">
+                        <div class="input-group">
+                            <input type="text" name="search" class="form-control" placeholder="Search restaurants or dishes...">
+                            <button class="btn btn-danger" type="submit">Search</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

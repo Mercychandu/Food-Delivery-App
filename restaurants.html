@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+
+{% block title %}Restaurants - FoodDelivery{% endblock %}
+
+{% block content %}
+<style>
+    .search-header {
+        background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%);
+        color: white;
+        padding: 40px 0;
+        border-radius: 0 0 20px 20px;
+        margin-bottom: 30px;
+    }
+    
+    .search-results-info {
+        background: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        animation: slideDown 0.3s ease;
+    }
+    
+    @keyframes slideDown {
+        from {
+            transform: translateY(-20px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    .restaurant-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+        margin-bottom: 25px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        opacity: 0;
+        animation: fadeInUp 0.5s ease forwards;
+    }
+    
+    .restaurant-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .restaurant-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+    
+    .restaurant-card:hover .restaurant-image {
+        transform: scale(1.05);
+    }
+    
+    .restaurant-info {
+        padding: 15px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .restaurant-name {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: #333;
+    }
+    
+    .restaurant-cuisine {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+    
+    .rating {
+        color: #ff4757;
+        font-weight: bold;
+        margin-top: 5px;
+        font-size: 14px;
+    }
+    
+    .delivery-time {
+        color: #28a745;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+    
+    .btn-view {
+        background: #ff4757;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 25px;
+        margin-top: 12px;
+        width: 100%;
+        transition: background 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .btn-view:hover {
+        background: #e63e4e;
+    }
+    
+    .highlight {
+        background-color: #ff4757;
+        color: white;
+        padding: 2px 6px;
+        border-radius: 5px;
+        display: inline-block;
+        font-weight: bold;
+    }
+    
+    .no-results {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-top: 20px;
+    }
+    
+    .no-results i {
+        font-size: 64px;
+        color: #ff4757;
+        margin-bottom: 20px;
+    }
+    
+    .quick-categories {
+        margin: 20px 0 30px;
+        text-align: center;
+    }
+    
+    .category-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        background: #f8f9fa;
+        border: 1px solid #ff4757;
+        color: #ff4757;
+        border-radius: 25px;
+        margin: 5px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        font-size: 14px;
+    }
+    
+    .category-badge:hover {
+        background: #ff4757;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .suggested-search {
+        margin-top: 20px;
+    }
+    
+    .suggested-search a {
+        margin: 5px;
+    }
+    
+    .restaurant-stats {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 8px;
+    }
+    
+    @media (max-width: 768px) {
+        .search-header {
+            padding: 30px 0;
+        }
+        
+        .search-header h1 {
+            font-size: 28px;
+        }
+        
+        .restaurant-image {
+            height: 160px;
+        }
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="search-header">
+    <div class="container text-center">
+        <h1 class="display-4">Find Your Favorite Food</h1>
+        <p class="lead">Discover the best restaurants and dishes near you</p>
+        
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-6">
+                <form action="/restaurants" method="get" class="d-flex">
+                    <div class="input-group">
+                        <input type="text" name="search" class="form-control form-control-lg" 
+                               placeholder="Search by restaurant or dish..." 
+                               id="searchInputField"
+                               style="border-radius: 50px 0 0 50px;">
+                        <button type="submit" class="btn btn-light btn-lg" style="border-radius: 0 50px 50px 0;">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </form>
+                <small class="text-white-50 mt-2 d-block">
+                    <i class="fas fa-microphone"></i> Try voice search: Click microphone in navbar or press Ctrl+V
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    {% if search_term %}
+    <div class="search-results-info">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h5 class="mb-0">
+                    <i class="fas fa-search"></i> Search Results for: 
+                    <strong class="text-danger">"{{ search_term }}"</strong>
+                </h5>
+                <p class="text-muted mb-0 mt-2">
+                    <i class="fas fa-utensils"></i> Found {{ restaurants|length }} restaurant(s) matching your search
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="/restaurants" class="btn btn-outline-danger btn-sm">
+                    <i class="fas fa-times"></i> Clear Search
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="quick-categories">
+        <h6 class="mb-3 text-muted">Popular Searches</h6>
+        <a href="/restaurants?search=Biryani" class="category-badge">
+            <i class="fas fa-utensils"></i> 🍛 Biryani
+        </a>
+        <a href="/restaurants?search=Pizza" class="category-badge">
+            <i class="fas fa-pizza-slice"></i> 🍕 Pizza
+        </a>
+        <a href="/restaurants?search=Burger" class="category-badge">
+            <i class="fas fa-hamburger"></i> 🍔 Burger
+        </a>
+        <a href="/restaurants?search=Chicken" class="category-badge">
+            <i class="fas fa-drumstick-bite"></i> 🍗 Chicken
+        </a>
+        <a href="/restaurants?search=Coffee" class="category-badge">
+            <i class="fas fa-mug-hot"></i> ☕ Coffee
+        </a>
+        <a href="/restaurants?search=Taco" class="category-badge">
+            <i class="fas fa-taco"></i> 🌮 Taco
+        </a>
+        <a href="/restaurants?search=North Indian" class="category-badge">
+            <i class="fas fa-utensils"></i> 🍛 North Indian
+        </a>
+        <a href="/restaurants?search=Chinese" class="category-badge">
+            <i class="fas fa-chopsticks"></i> 🥡 Chinese
+        </a>
+        <a href="/restaurants?search=Cheese" class="category-badge">
+            <i class="fas fa-cheese"></i> 🧀 Cheese
+        </a>
+        <a href="/restaurants?search=Dessert" class="category-badge">
+            <i class="fas fa-cake-candles"></i> 🍰 Dessert
+        </a>
+        <a href="/restaurants?search=Juice" class="category-badge">
+            <i class="fas fa-apple-alt"></i> 🧃 Juice
+        </a>
+    </div>
+    
+    {% if restaurants %}
+    <div class="row" id="restaurantGrid">
+        {% for restaurant in restaurants %}
+        <div class="col-md-4 col-lg-3 mb-4">
+            <div class="restaurant-card" 
+                 data-name="{{ restaurant.name }}"
+                 data-rating="{{ restaurant.rating }}"
+                 onclick="location.href='/restaurant/{{ restaurant.id }}'">
+                <img src="{{ restaurant.image_url }}" class="restaurant-image" alt="{{ restaurant.name }}">
+                <div class="restaurant-info">
+                    <div class="restaurant-name">{{ restaurant.name }}</div>
+                    <div class="restaurant-cuisine">
+                        <i class="fas fa-tag"></i> {{ restaurant.cuisine_type }}
+                    </div>
+                    <div class="restaurant-stats">
+                        <div class="rating">
+                            <i class="fas fa-star text-warning"></i> {{ "%.1f"|format(restaurant.rating) }}
+                            <span class="text-muted">({{ restaurant.total_ratings }})</span>
+                        </div>
+                        <div class="delivery-time">
+                            <i class="fas fa-clock"></i> {{ restaurant.delivery_time }} mins
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <small class="text-muted">
+                            <i class="fas fa-rupee-sign"></i> Min order: ₹{{ restaurant.min_order_amount }}
+                        </small>
+                    </div>
+                    <button class="btn-view">
+                        <i class="fas fa-eye"></i> View Menu →
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-results">
+        <i class="fas fa-search"></i>
+        <h3>No Restaurants Found</h3>
+        <p class="text-muted">We couldn't find any restaurants matching <strong>"{{ search_term }}"</strong></p>
+        
+        <div class="suggested-search">
+            <h5>Try searching for:</h5>
+            <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+                <a href="/restaurants?search=Biryani" class="btn btn-outline-danger">
+                    <i class="fas fa-utensils"></i> Biryani
+                </a>
+                <a href="/restaurants?search=Pizza" class="btn btn-outline-danger">
+                    <i class="fas fa-pizza-slice"></i> Pizza
+                </a>
+                <a href="/restaurants?search=Burger" class="btn btn-outline-danger">
+                    <i class="fas fa-hamburger"></i> Burger
+                </a>
+                <a href="/restaurants?search=Chicken" class="btn btn-outline-danger">
+                    <i class="fas fa-drumstick-bite"></i> Chicken
+                </a>
+                <a href="/restaurants?search=Coffee" class="btn btn-outline-danger">
+                    <i class="fas fa-mug-hot"></i> Coffee
+                </a>
+                <a href="/restaurants?search=Cheese" class="btn btn-outline-danger">
+                    <i class="fas fa-cheese"></i> Cheese
+                </a>
+                <a href="/restaurants?search=Dessert" class="btn btn-outline-danger">
+                    <i class="fas fa-cake-candles"></i> Dessert
+                </a>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <a href="/restaurants" class="btn btn-danger btn-lg">
+                <i class="fas fa-arrow-left"></i> Browse All Restaurants
+            </a>
+        </div>
+        
+        <div class="mt-4">
+            <p class="text-muted">
+                <i class="fas fa-microphone"></i> Tip: Try using voice search for easier searching!
+            </p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Simple JavaScript without any Jinja2 syntax
+    (function() {
+        function addAnimationDelays() {
+            var cards = document.querySelectorAll('.restaurant-card');
+            for (var i = 0; i < cards.length; i++) {
+                cards[i].style.animationDelay = (i * 0.05) + 's';
+            }
+        }
+        
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', addAnimationDelays);
+        } else {
+            addAnimationDelays();
+        }
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,514 @@
+{% extends "base.html" %}
+
+{% block title %}{{ restaurant.name }} - FoodDelivery{% endblock %}
+
+{% block content %}
+<style>
+    .restaurant-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 30px;
+        border-radius: 0 0 20px 20px;
+    }
+    
+    .restaurant-info-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .restaurant-image {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        border-radius: 15px;
+    }
+    
+    .rating-badge {
+        background: #28a745;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        display: inline-block;
+        font-weight: bold;
+    }
+    
+    .menu-category {
+        margin-bottom: 40px;
+    }
+    
+    .menu-category h3 {
+        border-bottom: 2px solid #ff6b00;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        display: inline-block;
+    }
+    
+    .menu-item-card {
+        background: white;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .menu-item-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    
+    .veg-icon {
+        color: green;
+        font-size: 14px;
+    }
+    
+    .non-veg-icon {
+        color: red;
+        font-size: 14px;
+    }
+    
+    .price {
+        color: #ff6b00;
+        font-size: 20px;
+        font-weight: bold;
+    }
+    
+    .add-to-cart-btn {
+        background: #ff6b00;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+    
+    .add-to-cart-btn:hover {
+        background: #e65c00;
+        transform: scale(1.05);
+    }
+    
+    .quantity-input {
+        width: 60px;
+        text-align: center;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 5px;
+        margin-right: 10px;
+    }
+    
+    .review-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .review-rating {
+        color: #ffc107;
+        margin-bottom: 10px;
+    }
+    
+    .review-user {
+        font-weight: bold;
+        color: #ff6b00;
+    }
+    
+    .review-date {
+        font-size: 12px;
+        color: #999;
+    }
+    
+    .offer-badge {
+        background: #ffc107;
+        color: #333;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        display: inline-block;
+        margin-left: 10px;
+    }
+    
+    .delivery-info {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+    
+    @media (max-width: 768px) {
+        .restaurant-image {
+            height: 200px;
+        }
+        
+        .restaurant-header {
+            padding: 20px 0;
+        }
+    }
+</style>
+
+<div class="restaurant-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-4">{{ restaurant.name }}</h1>
+                <p class="lead">{{ restaurant.description or 'Delicious food served with love' }}</p>
+                <div class="mt-3">
+                    <span class="rating-badge">
+                        <i class="fas fa-star"></i> {{ "%.1f"|format(restaurant.rating) }}
+                    </span>
+                    <span class="ms-3">
+                        <i class="fas fa-clock"></i> {{ restaurant.delivery_time }} mins
+                    </span>
+                    <span class="ms-3">
+                        <i class="fas fa-rupee-sign"></i> Min order: ₹{{ restaurant.min_order_amount }}
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <i class="fas fa-utensils fa-4x"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row">
+        <!-- Main Content - Menu Items -->
+        <div class="col-lg-8">
+            <!-- Categories -->
+            {% set categories = {} %}
+            {% for item in menu_items %}
+                {% set cat = item.category or 'Other' %}
+                {% if cat not in categories %}
+                    {% set _ = categories.update({cat: []}) %}
+                {% endif %}
+                {% set _ = categories[cat].append(item) %}
+            {% endfor %}
+            
+            {% for category_name, items in categories.items() %}
+            <div class="menu-category">
+                <h3>{{ category_name }}</h3>
+                {% for item in items %}
+                <div class="menu-item-card">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center mb-2">
+                                {% if item.is_veg %}
+                                    <i class="fas fa-circle veg-icon"></i>
+                                    <span class="ms-2 text-success">Pure Veg</span>
+                                {% else %}
+                                    <i class="fas fa-circle non-veg-icon"></i>
+                                    <span class="ms-2 text-danger">Non-Veg</span>
+                                {% endif %}
+                                {% if item.discount_price %}
+                                    <span class="offer-badge ms-2">
+                                        {{ ((item.price - item.discount_price) / item.price * 100)|int }}% OFF
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <h4>{{ item.name }}</h4>
+                            <p class="text-muted">{{ item.description }}</p>
+                            <div class="price">₹{{ item.price }}</div>
+                            {% if item.calories %}
+                                <small class="text-muted">{{ item.calories }} calories</small>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 text-end">
+                            {% if current_user.is_authenticated %}
+                                <form method="POST" action="{{ url_for('add_to_cart', item_id=item.id) }}" 
+                                      onsubmit="return addToCartAjax(this, event)">
+                                    <input type="number" name="quantity" value="1" min="1" max="10" 
+                                           class="quantity-input" id="qty-{{ item.id }}">
+                                    <input type="hidden" name="special_instructions" value="">
+                                    <button type="submit" class="add-to-cart-btn" data-item-name="{{ item.name }}">
+                                        <i class="fas fa-shopping-cart"></i> Add
+                                    </button>
+                                </form>
+                            {% else %}
+                                <a href="{{ url_for('login', next=request.path) }}" class="add-to-cart-btn">
+                                    Login to Order
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Sidebar - Cart Summary and Info -->
+        <div class="col-lg-4">
+            <!-- Cart Summary -->
+            <div class="restaurant-info-card sticky-top" style="top: 20px;">
+                <h4 class="mb-3">Your Cart</h4>
+                {% if current_user.is_authenticated %}
+                    {% set cart_items = current_user.cart_items %}
+                    {% if cart_items %}
+                        {% set subtotal = namespace(value=0) %}
+                        {% for item in cart_items %}
+                            {% set subtotal.value = subtotal.value + (item.quantity * item.menu_item.price) %}
+                        {% endfor %}
+                        <div class="mb-3">
+                            <p><strong>Items:</strong> {{ cart_items|length }}</p>
+                            <p><strong>Subtotal:</strong> ₹{{ subtotal.value }}</p>
+                            <p><strong>Delivery:</strong> {% if subtotal.value < 200 %}₹40{% else %}FREE{% endif %}</p>
+                            <p><strong>Tax (5%):</strong> ₹{{ (subtotal.value * 0.05)|round(2) }}</p>
+                            <hr>
+                            <h5 class="text-danger">Total: ₹{{ (subtotal.value + (40 if subtotal.value < 200 else 0) + (subtotal.value * 0.05))|round(2) }}</h5>
+                        </div>
+                        <a href="{{ url_for('cart') }}" class="btn btn-danger w-100 mb-2">
+                            <i class="fas fa-shopping-cart"></i> View Cart
+                        </a>
+                        <a href="{{ url_for('checkout') }}" class="btn btn-outline-danger w-100">
+                            Proceed to Checkout
+                        </a>
+                    {% else %}
+                        <p class="text-muted text-center">Your cart is empty</p>
+                        <p class="small text-center">Add items from the menu to get started</p>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted text-center">Login to add items to cart</p>
+                    <a href="{{ url_for('login') }}" class="btn btn-danger w-100">Login</a>
+                {% endif %}
+            </div>
+            
+            <!-- Delivery Information -->
+            <div class="delivery-info mt-3">
+                <h5><i class="fas fa-info-circle"></i> Delivery Information</h5>
+                <ul class="list-unstyled mt-3">
+                    <li><i class="fas fa-clock"></i> Delivery Time: {{ restaurant.delivery_time }} minutes</li>
+                    <li><i class="fas fa-rupee-sign"></i> Minimum Order: ₹{{ restaurant.min_order_amount }}</li>
+                    <li><i class="fas fa-truck"></i> Free delivery above ₹200</li>
+                    <li><i class="fas fa-credit-card"></i> Cash on delivery available</li>
+                </ul>
+            </div>
+            
+            <!-- Restaurant Hours -->
+            <div class="delivery-info mt-3">
+                <h5><i class="fas fa-clock"></i> Opening Hours</h5>
+                <ul class="list-unstyled mt-3">
+                    <li><strong>Monday - Sunday</strong></li>
+                    <li>{{ restaurant.opening_time.strftime('%I:%M %p') if restaurant.opening_time else '10:00 AM' }} - 
+                        {{ restaurant.closing_time.strftime('%I:%M %p') if restaurant.closing_time else '11:00 PM' }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <!-- Reviews Section -->
+<div class="row mt-5">
+    <div class="col-12">
+        <h3 class="mb-4">Customer Reviews</h3>
+        
+        {% if current_user.is_authenticated %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5>Write a Review</h5>
+                <form method="POST" action="{{ url_for('add_review', restaurant_id=restaurant.id) }}">
+                    <div class="mb-3">
+                        <label class="form-label">Rating</label>
+                        <select name="rating" class="form-select" required>
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Good</option>
+                            <option value="3">3 - Average</option>
+                            <option value="2">2 - Poor</option>
+                            <option value="1">1 - Very Poor</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Your Review</label>
+                        <textarea name="comment" class="form-control" rows="3" 
+                                  placeholder="Share your experience..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-danger">Submit Review</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if reviews %}
+            {% for review in reviews %}
+            <div class="review-card">
+                <div class="review-rating">
+                    {% for i in range(review.rating) %}
+                        <i class="fas fa-star"></i>
+                    {% endfor %}
+                    {% for i in range(5 - review.rating) %}
+                        <i class="far fa-star"></i>
+                    {% endfor %}
+                </div>
+                <p class="mb-2">{{ review.comment }}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="review-user">
+                        <i class="fas fa-user"></i> {{ review.user.username }}
+                    </span>
+                    <span class="review-date">{{ review.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-comment fa-3x text-muted mb-3"></i>
+                <p class="text-muted">No reviews yet. Be the first to review this restaurant!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+// AJAX add to cart function
+function addToCartAjax(form, event) {
+    event.preventDefault();
+    
+    const button = form.querySelector('button[type="submit"]');
+    const originalText = button.innerHTML;
+    const itemName = button.getAttribute('data-item-name');
+    
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+    
+    const formData = new FormData(form);
+    
+    fetch(form.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast(`${itemName} added to cart!`, 'success');
+            updateCartCount();
+            
+            // Animation effect
+            button.style.background = '#28a745';
+            setTimeout(() => {
+                button.style.background = '#ff6b00';
+            }, 500);
+        } else {
+            showToast('Failed to add item', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Error adding to cart', 'error');
+    })
+    .finally(() => {
+        button.disabled = false;
+        button.innerHTML = originalText;
+    });
+    
+    return false;
+}
+
+// Update cart count
+function updateCartCount() {
+    fetch('/api/cart-count')
+        .then(response => response.json())
+        .then(data => {
+            const cartCountElements = document.querySelectorAll('.cart-count, #cartCount');
+            cartCountElements.forEach(el => {
+                if (el) el.textContent = data.count;
+            });
+        })
+        .catch(error => console.error('Error:', error));
+}
+
+// Show toast notification
+function showToast(message, type = 'success') {
+    const toast = document.createElement('div');
+    toast.className = `toast-notification toast-${type}`;
+    toast.innerHTML = `
+        <div class="toast-content">
+            <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.classList.add('show');
+    }, 100);
+    
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+// Add toast styles if not present
+if (!document.querySelector('#toast-styles')) {
+    const style = document.createElement('style');
+    style.id = 'toast-styles';
+    style.textContent = `
+        .toast-notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .toast-notification.show {
+            transform: translateX(0);
+        }
+        
+        .toast-content {
+            background: white;
+            border-radius: 8px;
+            padding: 12px 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .toast-success {
+            border-left: 4px solid #28a745;
+        }
+        
+        .toast-error {
+            border-left: 4px solid #dc3545;
+        }
+        
+        .toast-success i {
+            color: #28a745;
+        }
+        
+        .toast-error i {
+            color: #dc3545;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+}
+</script>
+{% endblock %}

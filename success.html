@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Order Success - FoodDelivery{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card text-center shadow">
+                <div class="card-body py-5">
+                    <i class="fas fa-check-circle text-success fa-5x mb-3"></i>
+                    <h2 class="mb-3">Order Placed Successfully!</h2>
+                    <p class="lead">Thank you for ordering with FoodDelivery</p>
+                    <p class="text-muted">Your order has been received and is being processed</p>
+                    
+                    {% if order %}
+                    <div class="alert alert-info mt-3">
+                        <strong>Order ID:</strong> {{ order.order_number }}<br>
+                        <strong>Estimated Delivery Time:</strong> {{ order.restaurant.delivery_time }} minutes
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mt-4">
+                        <a href="{{ url_for('orders') }}" class="btn btn-danger">Track Your Order</a>
+                        <a href="{{ url_for('restaurants') }}" class="btn btn-outline-danger ms-2">Order More Food</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-4 shadow">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">What's Next?</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4 mb-3">
+                            <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                            <h6>Order Confirmed</h6>
+                            <small class="text-muted">Restaurant accepts your order</small>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <i class="fas fa-utensils fa-2x text-warning mb-2"></i>
+                            <h6>Preparing Food</h6>
+                            <small class="text-muted">Chef prepares your meal</small>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <i class="fas fa-motorcycle fa-2x text-info mb-2"></i>
+                            <h6>On The Way</h6>
+                            <small class="text-muted">Delivery partner picks up order</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

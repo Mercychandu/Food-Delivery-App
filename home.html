@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zestio - Order Food Online</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8f9fa; }
+        
+        .navbar { background: white !important; box-shadow: 0 2px 15px rgba(0,0,0,0.08); padding: 12px 0; }
+        .navbar-brand { font-size: 26px; font-weight: 800; background: linear-gradient(135deg, #ff4757, #ff6b81); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+        .nav-link { font-weight: 500; color: #333 !important; transition: color 0.3s; }
+        .nav-link:hover { color: #ff4757 !important; }
+        .cart-icon { position: relative; cursor: pointer; }
+        .cart-badge { position: absolute; top: -8px; right: -12px; background: #ff4757; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; font-weight: bold; }
+        .user-name { font-weight: 600; color: #ff4757; }
+        
+        .hero { background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%); color: white; padding: 60px 0; border-radius: 0 0 30px 30px; margin-bottom: 40px; }
+        .hero h1 { font-size: 48px; font-weight: 800; margin-bottom: 20px; }
+        
+        .search-box { background: white; border-radius: 50px; padding: 5px; max-width: 550px; margin: 0 auto; display: flex; align-items: center; }
+        .search-box input { flex: 1; border: none; padding: 15px 20px; border-radius: 50px; outline: none; font-size: 16px; }
+        .voice-btn { background: #f0f0f0; border: none; padding: 12px 15px; border-radius: 50px; color: #ff4757; cursor: pointer; margin: 0 5px; }
+        .voice-btn:hover { background: #ff4757; color: white; }
+        .voice-btn.listening { background: #ff4757; color: white; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        .search-btn { background: #ff4757; border: none; padding: 12px 25px; border-radius: 50px; color: white; font-weight: bold; }
+        
+        .section-title { font-size: 28px; font-weight: 700; margin-bottom: 25px; position: relative; display: inline-block; }
+        .section-title:after { content: ''; position: absolute; bottom: -8px; left: 0; width: 60px; height: 3px; background: #ff4757; border-radius: 2px; }
+        
+        .category-card { background: white; border-radius: 20px; padding: 20px; text-align: center; transition: all 0.3s ease; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .category-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .category-icon { width: 70px; height: 70px; background: #ffe8ea; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; }
+        .category-icon i { font-size: 32px; color: #ff4757; }
+        .category-name { font-weight: 600; margin-bottom: 5px; }
+        .category-count { font-size: 12px; color: #999; }
+        
+        .restaurant-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.08); transition: all 0.3s ease; cursor: pointer; margin-bottom: 25px; }
+        .restaurant-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        .restaurant-img { width: 100%; height: 180px; object-fit: cover; background: linear-gradient(135deg, #ff4757, #ff6b81); display: flex; align-items: center; justify-content: center; font-size: 60px; color: white; }
+        .restaurant-info { padding: 15px; }
+        .restaurant-name { font-weight: 700; font-size: 18px; margin-bottom: 5px; }
+        .restaurant-cuisine { color: #666; font-size: 13px; margin-bottom: 10px; }
+        .rating { display: flex; align-items: center; gap: 5px; margin-bottom: 10px; }
+        .rating-star { color: #ffc107; font-size: 12px; }
+        .delivery-time { background: #f0f0f0; padding: 4px 10px; border-radius: 20px; font-size: 12px; display: inline-block; }
+        
+        .food-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); transition: all 0.3s ease; margin-bottom: 20px; display: flex; align-items: center; padding: 12px; }
+        .food-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .food-img { width: 90px; height: 90px; border-radius: 12px; margin-right: 15px; background: linear-gradient(135deg, #ff4757, #ff6b81); display: flex; align-items: center; justify-content: center; font-size: 45px; color: white; }
+        .food-info { flex: 1; }
+        .food-name { font-weight: 600; margin-bottom: 5px; }
+        .food-desc { font-size: 12px; color: #666; margin-bottom: 5px; }
+        .food-price { font-weight: 700; color: #ff4757; }
+        .add-btn { background: #ff4757; color: white; border: none; padding: 8px 15px; border-radius: 25px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .add-btn:hover { background: #e63e4e; transform: scale(1.05); }
+        
+        /* Cart Sidebar */
+        .cart-sidebar { position: fixed; right: -450px; top: 0; width: 420px; height: 100vh; background: white; box-shadow: -5px 0 20px rgba(0,0,0,0.15); z-index: 1000; transition: right 0.3s ease; display: flex; flex-direction: column; }
+        .cart-sidebar.open { right: 0; }
+        .cart-header { padding: 20px; background: #ff4757; color: white; display: flex; justify-content: space-between; align-items: center; }
+        .cart-header .btn-close { background: white; }
+        .cart-items { flex: 1; overflow-y: auto; padding: 20px; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
+        .cart-quantity { display: flex; align-items: center; gap: 10px; }
+        .qty-btn { background: #f0f0f0; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
+        .qty-btn:hover { background: #ff4757; color: white; }
+        .cart-footer { padding: 20px; border-top: 1px solid #eee; background: #f8f9fa; }
+        .cart-total { display: flex; justify-content: space-between; font-weight: 700; font-size: 18px; margin-bottom: 15px; }
+        .checkout-btn { background: #ff4757; color: white; border: none; padding: 12px; border-radius: 30px; width: 100%; font-weight: 600; cursor: pointer; }
+        .clear-cart-btn { background: #6c757d; color: white; border: none; padding: 10px; border-radius: 30px; width: 100%; margin-top: 10px; cursor: pointer; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; display: none; }
+        .overlay.active { display: block; }
+        
+        /* Checkout Modal */
+        .checkout-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 450px; max-width: 90%; background: white; border-radius: 20px; z-index: 1002; display: none; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .checkout-modal.active { display: block; }
+        .checkout-header { padding: 20px; background: #ff4757; color: white; border-radius: 20px 20px 0 0; display: flex; justify-content: space-between; align-items: center; }
+        .checkout-body { padding: 20px; }
+        .form-control { border-radius: 10px; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; width: 100%; }
+        .payment-option { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid #ddd; border-radius: 10px; margin-bottom: 10px; cursor: pointer; }
+        .payment-option.selected { border-color: #ff4757; background: #fff5f5; }
+        .place-order-btn { background: #28a745; color: white; border: none; padding: 12px; border-radius: 30px; width: 100%; font-weight: 600; margin-top: 15px; cursor: pointer; }
+        .order-success { text-align: center; padding: 30px; }
+        .order-success i { font-size: 70px; color: #28a745; }
+        
+        /* Voice Indicator */
+        .voice-indicator { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #ff4757; color: white; padding: 15px 30px; border-radius: 50px; display: none; align-items: center; gap: 15px; z-index: 1000; }
+        .voice-indicator.show { display: flex; }
+        .voice-wave { display: flex; gap: 4px; align-items: center; }
+        .voice-wave span { width: 5px; height: 20px; background: white; border-radius: 3px; animation: wave 1s infinite; }
+        @keyframes wave { 0%,100% { height: 8px; } 50% { height: 25px; } }
+        
+        .welcome-banner { background: linear-gradient(135deg, #2ed573, #26c281); color: white; padding: 15px 20px; border-radius: 15px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
+        footer { background: #2c3e50; color: white; padding: 50px 0 20px; margin-top: 50px; }
+        .footer-links a { color: #ccc; text-decoration: none; display: block; margin-bottom: 10px; }
+        .footer-links a:hover { color: #ff4757; }
+        .toast-notification { position: fixed; bottom: 20px; right: 20px; background: #28a745; color: white; padding: 12px 20px; border-radius: 10px; z-index: 1001; animation: slideInRight 0.3s ease; }
+        .toast-error { background: #dc3545; }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @media (max-width: 768px) { .hero h1 { font-size: 32px; } .cart-sidebar { width: 100%; right: -100%; } }
+        
+        /* Tracking Modal */
+        .tracking-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 500px; max-width: 90%; background: white; border-radius: 20px; z-index: 1003; display: none; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .tracking-modal.active { display: block; }
+        .tracking-header { padding: 20px; background: #ff4757; color: white; border-radius: 20px 20px 0 0; display: flex; justify-content: space-between; align-items: center; }
+        .tracking-body { padding: 20px; }
+        .tracking-step { display: flex; align-items: center; margin-bottom: 20px; }
+        .tracking-step .step-icon { width: 40px; height: 40px; background: #f0f0f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; }
+        .tracking-step.completed .step-icon { background: #28a745; color: white; }
+        .tracking-step.active .step-icon { background: #ff4757; color: white; animation: pulse 1.5s infinite; }
+        .tracking-step .step-title { font-weight: 600; }
+        .tracking-step .step-time { font-size: 11px; color: #999; }
+        .delivery-info { background: #f8f9fa; padding: 15px; border-radius: 10px; margin-top: 20px; }
+        .tracking-progress { height: 4px; background: #f0f0f0; border-radius: 2px; margin: 20px 0; }
+        .tracking-progress-bar { height: 100%; background: #ff4757; border-radius: 2px; width: 0%; transition: width 0.5s ease; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="#"><i class="fas fa-utensils"></i> Zestio</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="#restaurants">Restaurants</a></li>
+                <li class="nav-item"><a class="nav-link" href="#popular">Popular</a></li>
+                <li class="nav-item"><a class="nav-link" href="#offers">Offers</a></li>
+                <li class="nav-item"><a class="nav-link" href="#" onclick="showOrders()">My Orders</a></li>
+            </ul>
+            <div class="d-flex align-items-center">
+                <a class="nav-link cart-icon" onclick="toggleCart()">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge" id="cartCount">0</span>
+                </a>
+                <a class="nav-link" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                <span class="nav-link user-name"><i class="fas fa-user-circle"></i> {{ user.username }}</span>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container" style="margin-top: 90px;">
+    <div class="welcome-banner">
+        <div><h4 class="mb-0">Welcome back, {{ user.username }}! 👋</h4><small>Hungry? Let's order your favorite food!</small></div>
+        <div><i class="fas fa-smile-wink fa-2x"></i></div>
+    </div>
+</div>
+
+<section class="hero" id="home">
+    <div class="container text-center">
+        <h1>Zestio - Craving Something Delicious?</h1>
+        <p class="lead">Order from the best restaurants in your city</p>
+        <div class="search-box">
+            <input type="text" placeholder="Search for restaurants or dishes..." id="searchInput">
+            <button class="voice-btn" id="voiceSearchBtn" onclick="startVoiceSearch()"><i class="fas fa-microphone"></i> Voice</button>
+            <button class="search-btn" onclick="searchRestaurants()"><i class="fas fa-search"></i> Search</button>
+        </div>
+    </div>
+</section>
+
+<div id="voiceIndicator" class="voice-indicator">
+    <i class="fas fa-microphone fa-2x"></i>
+    <span id="voiceText">Listening...</span>
+    <div class="voice-wave"><span></span><span></span><span></span><span></span></div>
+</div>
+
+<!-- Categories -->
+<div class="container">
+    <h2 class="section-title">Explore Categories</h2>
+    <div class="row">
+        <div class="col-md-2 col-4"><div class="category-card" onclick="searchCategory('Pizza')"><div class="category-icon"><i class="fas fa-pizza-slice"></i></div><div class="category-name">Pizza</div><div class="category-count">24 items</div></div></div>
+        <div class="col-md-2 col-4"><div class="category-card" onclick="searchCategory('Burger')"><div class="category-icon"><i class="fas fa-hamburger"></i></div><div class="category-name">Burgers</div><div class="category-count">18 items</div></div></div>
+        <div class="col-md-2 col-4"><div class="category-card" onclick="searchCategory('Biryani')"><div class="category-icon"><i class="fas fa-utensils"></i></div><div class="category-name">Biryani</div><div class="category-count">12 items</div></div></div>
+        <div class="col-md-2 col-4"><div class="category-card" onclick="searchCategory('Chicken')"><div class="category-icon"><i class="fas fa-drumstick-bite"></i></div><div class="category-name">Chicken</div><div class="category-count">20 items</div></div></div>
+        <div class="col-md-2 col-4"><div class="category-card" onclick="searchCategory('Coffee')"><div class="category-icon"><i class="fas fa-mug-hot"></i></div><div class="category-name">Coffee</div><div class="category-count">15 items</div></div></div>
+        <div class="col-md-2 col-4"><div class="category-card" onclick="searchCategory('Dessert')"><div class="category-icon"><i class="fas fa-ice-cream"></i></div><div class="category-name">Desserts</div><div class="category-count">10 items</div></div></div>
+    </div>
+</div>
+
+<!-- Featured Restaurants -->
+<div class="container mt-5" id="restaurants">
+    <h2 class="section-title">Featured Restaurants</h2>
+    <div class="row">
+        <div class="col-md-3 col-6"><div class="restaurant-card"><div class="restaurant-img">🍛</div><div class="restaurant-info"><div class="restaurant-name">Paradise Biryani</div><div class="restaurant-cuisine">Biryani, North Indian</div><div class="rating"><span class="rating-star">★★★★★</span><span class="rating-value">4.5</span></div><span class="delivery-time">🚚 30-35 min</span></div></div></div>
+        <div class="col-md-3 col-6"><div class="restaurant-card"><div class="restaurant-img">🍕</div><div class="restaurant-info"><div class="restaurant-name">Domino's Pizza</div><div class="restaurant-cuisine">Pizza, Fast Food</div><div class="rating"><span class="rating-star">★★★★☆</span><span class="rating-value">4.3</span></div><span class="delivery-time">🚚 30-35 min</span></div></div></div>
+        <div class="col-md-3 col-6"><div class="restaurant-card"><div class="restaurant-img">🍔</div><div class="restaurant-info"><div class="restaurant-name">Burger King</div><div class="restaurant-cuisine">Burgers, Fast Food</div><div class="rating"><span class="rating-star">★★★★☆</span><span class="rating-value">4.2</span></div><span class="delivery-time">🚚 25-30 min</span></div></div></div>
+        <div class="col-md-3 col-6"><div class="restaurant-card"><div class="restaurant-img">🍕</div><div class="restaurant-info"><div class="restaurant-name">Pizza Hut</div><div class="restaurant-cuisine">Pizza, Italian</div><div class="rating"><span class="rating-star">★★★★☆</span><span class="rating-value">4.4</span></div><span class="delivery-time">🚚 30-35 min</span></div></div></div>
+    </div>
+</div>
+
+<!-- Popular Menu Items with 100% WORKING EMOJI IMAGES -->
+<div class="container mt-5" id="popular">
+    <h2 class="section-title">Popular Menu Items</h2>
+    <div class="row">
+        <div class="col-md-6"><div class="food-card"><div class="food-img">🍛</div><div class="food-info"><div class="food-name">Chicken Biryani</div><div class="food-desc">Authentic Hyderabadi chicken biryani</div><div class="food-price">₹250</div></div><button class="add-btn" onclick="addToCart('Chicken Biryani', 250)">Add +</button></div></div>
+        <div class="col-md-6"><div class="food-card"><div class="food-img">🍖</div><div class="food-info"><div class="food-name">Mutton Biryani</div><div class="food-desc">Tender mutton biryani</div><div class="food-price">₹320</div></div><button class="add-btn" onclick="addToCart('Mutton Biryani', 320)">Add +</button></div></div>
+        <div class="col-md-6"><div class="food-card"><div class="food-img">🥘</div><div class="food-info"><div class="food-name">Veg Biryani</div><div class="food-desc">Aromatic rice with vegetables</div><div class="food-price">₹180</div></div><button class="add-btn" onclick="addToCart('Veg Biryani', 180)">Add +</button></div></div>
+        <div class="col-md-6"><div class="food-card"><div class="food-img">🥚</div><div class="food-info"><div class="food-name">Egg Biryani</div><div class="food-desc">Delicious egg biryani</div><div class="food-price">₹200</div></div><button class="add-btn" onclick="addToCart('Egg Biryani', 200)">Add +</button></div></div>
+        <div class="col-md-6"><div class="food-card"><div class="food-img">🧀</div><div class="food-info"><div class="food-name">Paneer Biryani</div><div class="food-desc">Cottage cheese biryani</div><div class="food-price">₹220</div></div><button class="add-btn" onclick="addToCart('Paneer Biryani', 220)">Add +</button></div></div>
+        <div class="col-md-6"><div class="food-card"><div class="food-img">🍕</div><div class="food-info"><div class="food-name">Margherita Pizza</div><div class="food-desc">Classic cheese pizza</div><div class="food-price">₹249</div></div><button class="add-btn" onclick="addToCart('Margherita Pizza', 249)">Add +</button></div></div>
+        <div class="col-md-6"><div class="food-card"><div class="food-img">🍕</div><div class="food-info"><div class="food-name">Pepperoni Pizza</div><div class="food-desc">Loaded with pepperoni</div><div class="food-price">₹399</div></div><button class="add-btn" onclick="addToCart('Pepperoni Pizza', 399)">Add +</button></div></div>
+        <div class="col-md-6"><div class="food-card"><div class="food-img">🍔</div><div class="food-info"><div class="food-name">Whopper Burger</div><div class="food-desc">The iconic Whopper</div><div class="food-price">₹299</div></div><button class="add-btn" onclick="addToCart('Whopper Burger', 299)">Add +</button></div></div>
+        <div class="col-md-6"><div class="food-card"><div class="food-img">🍔</div><div class="food-info"><div class="food-name">Chicken Burger</div><div class="food-desc">Crispy chicken patty</div><div class="food-price">₹150</div></div><button class="add-btn" onclick="addToCart('Chicken Burger', 150)">Add +</button></div></div>
+        <div class="col-md-6"><div class="food-card"><div class="food-img">🍟</div><div class="food-info"><div class="food-name">French Fries</div><div class="food-desc">Crispy golden fries</div><div class="food-price">₹99</div></div><button class="add-btn" onclick="addToCart('French Fries', 99)">Add +</button></div></div>
+    </div>
+</div>
+
+<!-- Offers -->
+<div class="container mt-5" id="offers">
+    <h2 class="section-title">Today's Offers</h2>
+    <div class="row">
+        <div class="col-md-4"><div class="category-card" style="background: linear-gradient(135deg, #ff4757, #ff6b81); color: white;"><h4>50% OFF</h4><p>On your first order</p><small>Code: WELCOME50</small></div></div>
+        <div class="col-md-4"><div class="category-card" style="background: linear-gradient(135deg, #2ed573, #26c281); color: white;"><h4>Free Delivery</h4><p>On orders above ₹200</p><small>Auto Applied</small></div></div>
+        <div class="col-md-4"><div class="category-card" style="background: linear-gradient(135deg, #ffa502, #ff7f50); color: white;"><h4>₹100 OFF</h4><p>On orders above ₹400</p><small>Code: SAVE100</small></div></div>
+    </div>
+</div>
+
+<!-- Cart Sidebar -->
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header"><h5><i class="fas fa-shopping-cart"></i> Your Cart</h5><button class="btn-close" onclick="closeCart()"></button></div>
+    <div class="cart-items" id="cartItemsList"><p class="text-center text-muted">Your cart is empty</p></div>
+    <div class="cart-footer">
+        <div class="cart-total"><span>Total:</span><span id="cartTotalAmount">₹0</span></div>
+        <button class="checkout-btn" onclick="proceedToCheckout()">Proceed to Checkout</button>
+        <button class="clear-cart-btn" onclick="clearCart()">Clear Cart</button>
+    </div>
+</div>
+
+<!-- Checkout Modal -->
+<div class="checkout-modal" id="checkoutModal">
+    <div class="checkout-header"><h5><i class="fas fa-credit-card"></i> Checkout</h5><button class="btn-close" onclick="closeCheckout()"></button></div>
+    <div class="checkout-body">
+        <input type="text" id="deliveryAddress" class="form-control" placeholder="Enter delivery address" required>
+        <input type="text" id="phoneNumber" class="form-control" placeholder="Phone number" value="{{ user.phone }}">
+        <h6 class="mt-3 mb-2">Select Payment Method</h6>
+        <div class="payment-option selected" onclick="selectPayment('cod')" id="pay_cod"><i class="fas fa-money-bill-wave"></i> Cash on Delivery</div>
+        <div class="payment-option" onclick="selectPayment('upi')" id="pay_upi"><i class="fas fa-mobile-alt"></i> UPI (Google Pay, PhonePe)</div>
+        <div class="payment-option" onclick="selectPayment('card')" id="pay_card"><i class="fas fa-credit-card"></i> Credit/Debit Card</div>
+        <button class="place-order-btn" onclick="placeOrder()">Place Order</button>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div class="checkout-modal" id="successModal">
+    <div class="order-success">
+        <i class="fas fa-check-circle"></i>
+        <h3>Order Placed Successfully!</h3>
+        <p>Your order has been confirmed.</p>
+        <p id="orderNumberDisplay" class="text-muted"></p>
+        <button class="checkout-btn" onclick="closeSuccess()">Continue Shopping</button>
+        <button class="checkout-btn mt-2" onclick="trackOrder()" style="background: #17a2b8;">Track Order</button>
+    </div>
+</div>
+
+<!-- Tracking Modal -->
+<div class="tracking-modal" id="trackingModal">
+    <div class="tracking-header"><h5><i class="fas fa-map-marker-alt"></i> Track Your Order</h5><button class="btn-close" onclick="closeTracking()"></button></div>
+    <div class="tracking-body">
+        <div class="tracking-progress"><div class="tracking-progress-bar" id="trackingProgressBar"></div></div>
+        <div id="trackingSteps">
+            <div class="tracking-step" id="step1"><div class="step-icon"><i class="fas fa-check-circle"></i></div><div class="step-content"><div class="step-title">Order Placed</div><div class="step-time" id="step1Time">-</div></div></div>
+            <div class="tracking-step" id="step2"><div class="step-icon"><i class="fas fa-check-double"></i></div><div class="step-content"><div class="step-title">Order Confirmed</div><div class="step-time" id="step2Time">-</div></div></div>
+            <div class="tracking-step" id="step3"><div class="step-icon"><i class="fas fa-utensils"></i></div><div class="step-content"><div class="step-title">Preparing Food</div><div class="step-time" id="step3Time">-</div></div></div>
+            <div class="tracking-step" id="step4"><div class="step-icon"><i class="fas fa-motorcycle"></i></div><div class="step-content"><div class="step-title">Out for Delivery</div><div class="step-time" id="step4Time">-</div></div></div>
+            <div class="tracking-step" id="step5"><div class="step-icon"><i class="fas fa-home"></i></div><div class="step-content"><div class="step-title">Delivered</div><div class="step-time" id="step5Time">-</div></div></div>
+        </div>
+        <div class="delivery-info" id="deliveryInfo">
+            <p><i class="fas fa-motorcycle"></i> <strong>Delivery Partner:</strong> <span id="deliveryPartner">Rahul (BK-1234)</span></p>
+            <p><i class="fas fa-phone"></i> <strong>Contact:</strong> <span id="deliveryPhone">+91 9876543210</span></p>
+            <p><i class="fas fa-clock"></i> <strong>Estimated:</strong> <span id="estimatedTime">25-30 minutes</span></p>
+        </div>
+        <div class="text-center mt-3"><button class="btn btn-danger" onclick="closeTracking()">Close</button></div>
+    </div>
+</div>
+
+<!-- Orders Modal -->
+<div class="tracking-modal" id="ordersModal">
+    <div class="tracking-header"><h5><i class="fas fa-box"></i> My Orders</h5><button class="btn-close" onclick="closeOrders()"></button></div>
+    <div class="tracking-body" id="ordersList"><p class="text-center text-muted">No orders placed yet</p></div>
+</div>
+
+<footer>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4"><h5><i class="fas fa-utensils"></i> Zestio</h5><p>Delivering happiness since 2024</p></div>
+            <div class="col-md-2 footer-links"><h5>Quick Links</h5><a href="#">Home</a><a href="#">Restaurants</a><a href="#">Offers</a></div>
+            <div class="col-md-3 footer-links"><h5>Support</h5><a href="#">Help Center</a><a href="#">Contact Us</a><a href="#">Privacy Policy</a></div>
+            <div class="col-md-3"><h5>Download App</h5><a href="#" class="btn btn-outline-light btn-sm"><i class="fab fa-google-play"></i> Google Play</a><a href="#" class="btn btn-outline-light btn-sm ms-2"><i class="fab fa-apple"></i> App Store</a></div>
+        </div>
+        <hr><div class="text-center"><small>&copy; 2024 Zestio. All rights reserved.</small></div>
+    </div>
+</footer>
+
+<script>
+    let cart = [];
+    let cartCount = 0;
+    let cartTotal = 0;
+    let selectedPayment = 'cod';
+    let recognition = null;
+    let isListening = false;
+    let orders = [];
+    let currentOrder = null;
+
+    function addToCart(itemName, price) {
+        const existingItem = cart.find(item => item.name === itemName);
+        if (existingItem) { existingItem.quantity++; existingItem.total = existingItem.quantity * existingItem.price; }
+        else { cart.push({ name: itemName, price: price, quantity: 1, total: price }); }
+        updateCart();
+        showToast(itemName + ' added to cart!');
+        openCart();
+    }
+    
+    function updateCart() {
+        cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+        cartTotal = cart.reduce((sum, item) => sum + item.total, 0);
+        document.getElementById('cartCount').innerText = cartCount;
+        document.getElementById('cartTotalAmount').innerText = '₹' + cartTotal;
+        const cartItemsDiv = document.getElementById('cartItemsList');
+        if (cart.length === 0) { cartItemsDiv.innerHTML = '<p class="text-center text-muted">Your cart is empty</p>'; }
+        else {
+            cartItemsDiv.innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <div class="cart-item-info"><div class="cart-item-name">${item.name}</div><div class="cart-item-price">₹${item.price}</div></div>
+                    <div class="cart-quantity"><button class="qty-btn" onclick="updateQuantity(${index}, ${item.quantity - 1})">-</button><span>${item.quantity}</span><button class="qty-btn" onclick="updateQuantity(${index}, ${item.quantity + 1})">+</button></div>
+                    <div class="cart-item-total">₹${item.total}</div>
+                </div>
+            `).join('');
+        }
+    }
+    
+    function updateQuantity(index, newQuantity) {
+        if (newQuantity <= 0) { cart.splice(index, 1); }
+        else { cart[index].quantity = newQuantity; cart[index].total = cart[index].quantity * cart[index].price; }
+        updateCart();
+    }
+    
+    function clearCart() { if (cart.length === 0) return; if (confirm('Clear your cart?')) { cart = []; updateCart(); showToast('Cart cleared'); } }
+    function openCart() { document.getElementById('cartSidebar').classList.add('open'); document.getElementById('overlay').classList.add('active'); }
+    function closeCart() { document.getElementById('cartSidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('active'); }
+    function toggleCart() { if (document.getElementById('cartSidebar').classList.contains('open')) closeCart(); else openCart(); }
+    
+    function proceedToCheckout() { if (cart.length === 0) { showToast('Your cart is empty!', 'error'); return; } closeCart(); document.getElementById('checkoutModal').classList.add('active'); }
+    function closeCheckout() { document.getElementById('checkoutModal').classList.remove('active'); }
+    function selectPayment(method) { selectedPayment = method; document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected')); document.getElementById('pay_' + method).classList.add('selected'); }
+    function generateOrderNumber() { return 'ZES' + Date.now() + Math.floor(Math.random() * 1000); }
+    
+    function placeOrder() {
+        const address = document.getElementById('deliveryAddress').value;
+        if (!address) { showToast('Enter delivery address', 'error'); return; }
+        const orderNumber = generateOrderNumber();
+        const orderTime = new Date().toLocaleString();
+        currentOrder = { id: orderNumber, items: [...cart], total: cartTotal, address: address, payment: selectedPayment, time: orderTime, status: 'confirmed', statusTime: { placed: orderTime, confirmed: orderTime, preparing: '-', outForDelivery: '-', delivered: '-' } };
+        orders.push(currentOrder);
+        localStorage.setItem('zestio_orders', JSON.stringify(orders));
+        closeCheckout();
+        document.getElementById('orderNumberDisplay').innerHTML = 'Order ID: ' + orderNumber;
+        document.getElementById('successModal').classList.add('active');
+        startTrackingSimulation(currentOrder);
+        cart = [];
+        updateCart();
+    }
+    
+    function startTrackingSimulation(order) {
+        setTimeout(() => { updateTrackingStatus(order.id, 'preparing'); }, 3000);
+        setTimeout(() => { updateTrackingStatus(order.id, 'outForDelivery'); }, 6000);
+        setTimeout(() => { updateTrackingStatus(order.id, 'delivered'); }, 10000);
+    }
+    
+    function updateTrackingStatus(orderId, newStatus) {
+        const order = orders.find(o => o.id === orderId);
+        if (order) { order.status = newStatus; localStorage.setItem('zestio_orders', JSON.stringify(orders)); }
+    }
+    
+    function closeSuccess() { document.getElementById('successModal').classList.remove('active'); showToast('Thank you for your order! 🎉'); }
+    
+    function trackOrder() { if (currentOrder) { closeSuccess(); showTrackingDetails(currentOrder); } }
+    
+    function showTrackingDetails(order) {
+        document.getElementById('trackingModal').classList.add('active');
+        let completedSteps = order.status === 'confirmed' ? 1 : order.status === 'preparing' ? 2 : order.status === 'outForDelivery' ? 3 : order.status === 'delivered' ? 4 : 0;
+        document.getElementById('trackingProgressBar').style.width = (completedSteps / 4) * 100 + '%';
+        const steps = ['step1','step2','step3','step4','step5'];
+        for(let i=0;i<steps.length;i++){ const s=document.getElementById(steps[i]); s.classList.remove('completed','active'); if(i<completedSteps) s.classList.add('completed'); else if(i===completedSteps && order.status!=='delivered') s.classList.add('active'); }
+        document.getElementById('step1Time').innerHTML = order.statusTime.placed || '-';
+        document.getElementById('step2Time').innerHTML = order.statusTime.confirmed || '-';
+        document.getElementById('step3Time').innerHTML = order.statusTime.preparing || '-';
+        document.getElementById('step4Time').innerHTML = order.statusTime.outForDelivery || '-';
+        document.getElementById('step5Time').innerHTML = order.statusTime.delivered || '-';
+        const partners = [{name:'Rahul (BK-1234)',phone:'+91 9876543210'},{name:'Amit (AP-5678)',phone:'+91 9876543211'},{name:'Priya (TS-9012)',phone:'+91 9876543212'}];
+        const p = partners[Math.floor(Math.random()*partners.length)];
+        document.getElementById('deliveryPartner').innerHTML = p.name;
+        document.getElementById('deliveryPhone').innerHTML = p.phone;
+        document.getElementById('estimatedTime').innerHTML = order.status==='delivered'?'Delivered':(order.status==='outForDelivery'?'10-15 min':'25-30 min');
+    }
+    
+    function closeTracking() { document.getElementById('trackingModal').classList.remove('active'); }
+    
+    function showOrders() {
+        const saved = localStorage.getItem('zestio_orders');
+        if(saved) orders = JSON.parse(saved);
+        const div = document.getElementById('ordersList');
+        if(orders.length===0) div.innerHTML = '<p class="text-center text-muted">No orders placed yet</p>';
+        else {
+            div.innerHTML = orders.map(o => `<div style="background:#f8f9fa;padding:15px;border-radius:10px;margin-bottom:15px;"><div class="d-flex justify-content-between"><strong>${o.id}</strong><span class="badge ${o.status==='delivered'?'bg-success':'bg-warning'}">${o.status.toUpperCase()}</span></div><small>${o.time}</small><div class="mt-2"><strong>Total:</strong> ₹${o.total}</div><button class="btn btn-sm btn-danger mt-2" onclick="trackExistingOrder('${o.id}')">Track Order</button></div>`).join('');
+        }
+        document.getElementById('ordersModal').classList.add('active');
+    }
+    
+    function trackExistingOrder(orderId) { const o = orders.find(o=>o.id===orderId); if(o){ closeOrders(); showTrackingDetails(o); } }
+    function closeOrders() { document.getElementById('ordersModal').classList.remove('active'); }
+    
+    function searchRestaurants() { const term = document.getElementById('searchInput').value.trim(); if(term){ showToast('Searching...'); filterRestaurants(term); } }
+    function searchCategory(cat) { document.getElementById('searchInput').value = cat; searchRestaurants(); }
+    function filterRestaurants(term) { const r=document.querySelectorAll('.restaurant-card'); let c=0; r.forEach(rs=>{ const name=rs.querySelector('.restaurant-name').textContent.toLowerCase(); const cuisine=rs.querySelector('.restaurant-cuisine').textContent.toLowerCase(); if(name.includes(term.toLowerCase())||cuisine.includes(term.toLowerCase())){ rs.style.display='block'; c++; } else rs.style.display='none'; }); showToast('Found '+c+' restaurant(s)'); }
+    
+    function initSpeechRecognition() {
+        if('webkitSpeechRecognition' in window || 'SpeechRecognition' in window){
+            const SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang='en-IN';
+            recognition.onstart=function(){ isListening=true; document.getElementById('voiceSearchBtn').classList.add('listening'); document.getElementById('voiceSearchBtn').innerHTML='<i class="fas fa-microphone-slash"></i> Listening...'; document.getElementById('voiceIndicator').classList.add('show'); };
+            recognition.onresult=function(event){ document.getElementById('searchInput').value=event.results[0][0].transcript; document.getElementById('voiceIndicator').classList.remove('show'); searchRestaurants(); };
+            recognition.onerror=function(){ resetVoiceButton(); };
+            recognition.onend=function(){ resetVoiceButton(); };
+            return true;
+        }
+        return false;
+    }
+    
+    function resetVoiceButton() { isListening=false; const btn=document.getElementById('voiceSearchBtn'); btn.classList.remove('listening'); btn.innerHTML='<i class="fas fa-microphone"></i> Voice'; document.getElementById('voiceIndicator').classList.remove('show'); }
+    function startVoiceSearch() { if(!recognition){ if(!initSpeechRecognition()){ showToast('Voice not supported','error'); return; } } if(isListening) recognition.stop(); else recognition.start(); }
+    function showToast(msg,type='success'){ const t=document.createElement('div'); t.className='toast-notification'+(type==='error'?' toast-error':''); t.innerHTML=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); }
+    
+    document.addEventListener('DOMContentLoaded',()=>{ initSpeechRecognition(); document.getElementById('searchInput').addEventListener('keypress',e=>{ if(e.key==='Enter') searchRestaurants(); }); const saved=localStorage.getItem('zestio_orders'); if(saved) orders=JSON.parse(saved); });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

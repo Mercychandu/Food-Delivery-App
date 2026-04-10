@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Track Order - FoodDelivery{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header bg-danger text-white">
+            <h4 class="mb-0">Track Your Order #{{ order.order_number }}</h4>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h5>Delivery Address</h5>
+                    <p class="mb-0">{{ order.delivery_address }}</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <h5>Total Amount</h5>
+                    <h3 class="text-danger">₹{{ order.final_amount }}</h3>
+                </div>
+            </div>
+            
+            <!-- Order Timeline -->
+            <div class="order-timeline">
+                {% for status_key, status_info in status_timeline.items() %}
+                <div class="timeline-step {% if order.status == status_key %}active{% endif %} {% if status_info.completed %}completed{% endif %}">
+                    <div class="timeline-icon">
+                        {% if status_key == 'pending' %}
+                        <i class="fas fa-check-circle"></i>
+                        {% elif status_key == 'confirmed' %}
+                        <i class="fas fa-check-double"></i>
+                        {% elif status_key == 'preparing' %}
+                        <i class="fas fa-utensils"></i>
+                        {% elif status_key == 'ready' %}
+                        <i class="fas fa-box-open"></i>
+                        {% elif status_key == 'delivered' %}
+                        <i class="fas fa-home"></i>
+                        {% endif %}
+                    </div>
+                    <div class="timeline-content">
+                        <h5 class="mb-1">{{ status_info.label }}</h5>
+                        {% if order.status == status_key %}
+                        <p class="text-muted mb-0">Current Status</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Order Items -->
+            <div class="mt-4">
+                <h5>Order Items</h5>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.order_items %}
+                            <tr>
+                                <td>{{ item.menu_item.name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>₹{{ item.price }}</td>
+                                <td>₹{{ item.total_price }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="mt-4 text-center">
+                {% if order.status != 'delivered' and order.status != 'cancelled' %}
+                <a href="#" class="btn btn-outline-danger" onclick="return confirm('Are you sure?')">Cancel Order</a>
+                {% endif %}
+                <a href="{{ url_for('orders') }}" class="btn btn-secondary">Back to Orders</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,569 @@
+{% extends "base.html" %}
+
+{% block title %}Zestio - Food Delivery{% endblock %}
+
+{% block content %}
+<style>
+    .zestio-header {
+        background: linear-gradient(135deg, #ff6b00, #ff8c3a);
+        color: white;
+        padding: 20px;
+        text-align: center;
+        border-radius: 0 0 20px 20px;
+        margin-bottom: 20px;
+    }
+    
+    .search-bar {
+        max-width: 500px;
+        margin: 0 auto 20px auto;
+        padding: 0 15px;
+    }
+    
+    .search-bar input {
+        width: 100%;
+        padding: 12px 20px;
+        border: 2px solid #ff6b00;
+        border-radius: 25px;
+        font-size: 16px;
+        outline: none;
+        transition: all 0.3s ease;
+    }
+    
+    .search-bar input:focus {
+        box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.2);
+    }
+    
+    .restaurant-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        padding: 15px;
+    }
+    
+    .restaurant-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .restaurant-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    
+    .restaurant-card img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+    }
+    
+    .restaurant-info {
+        padding: 15px;
+    }
+    
+    .restaurant-info h3 {
+        margin: 0 0 8px 0;
+        color: #333;
+    }
+    
+    .rating {
+        color: #ff6b00;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+    
+    .delivery-time {
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .menu-items {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        padding: 15px;
+    }
+    
+    .menu-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: transform 0.2s ease;
+    }
+    
+    .menu-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .menu-card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+    }
+    
+    .menu-info {
+        padding: 12px;
+    }
+    
+    .menu-info h4 {
+        margin: 0 0 8px 0;
+        color: #333;
+    }
+    
+    .price {
+        color: #ff6b00;
+        font-size: 18px;
+        font-weight: bold;
+        margin: 8px 0;
+    }
+    
+    .add-to-cart-btn {
+        background: #ff6b00;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 20px;
+        cursor: pointer;
+        width: 100%;
+        font-size: 14px;
+        transition: background 0.3s ease;
+    }
+    
+    .add-to-cart-btn:hover {
+        background: #e65c00;
+    }
+    
+    .add-to-cart-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+    
+    .back-button {
+        background: none;
+        border: none;
+        color: #ff6b00;
+        font-size: 16px;
+        cursor: pointer;
+        padding: 10px;
+        margin: 10px;
+        font-weight: bold;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .back-button:hover {
+        color: #e65c00;
+    }
+    
+    .cart-floating {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #ff6b00;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 50px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        cursor: pointer;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: transform 0.3s ease;
+    }
+    
+    .cart-floating:hover {
+        transform: scale(1.05);
+    }
+    
+    .cart-count {
+        background: white;
+        color: #ff6b00;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+    
+    .loading {
+        text-align: center;
+        padding: 40px;
+        color: #ff6b00;
+    }
+    
+    .no-results {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+        font-size: 18px;
+    }
+    
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes slideOut {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .restaurant-cards, .menu-items {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="container">
+    <div class="zestio-header">
+        <h1>🍽️ Zestio</h1>
+        <p>Discover the best food in your neighborhood</p>
+    </div>
+    
+    <!-- Search Bar -->
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="🔍 Search restaurants or dishes..." onkeyup="searchRestaurants()">
+    </div>
+    
+    <div id="app"></div>
+    
+    <!-- Floating Cart -->
+    <div class="cart-floating" onclick="checkout()">
+        🛒 Cart
+        <span class="cart-count" id="cartCount">0</span>
+    </div>
+</div>
+
+<script>
+// Restaurant Data
+let restaurants = [
+    {
+        id: 1,
+        name: "Paradise Biryani",
+        rating: 4.5,
+        delivery_time: "25-30 min",
+        img: "https://images.unsplash.com/photo-1604909052743-94e838986d24?w=800",
+        items: [
+            {id: 101, name: "Chicken Biryani", price: 250, img: "https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?w=500", is_veg: false, description: "Authentic Hyderabadi chicken biryani"},
+            {id: 102, name: "Mutton Biryani", price: 320, img: "https://images.unsplash.com/photo-1604909052743-94e838986d24?w=500", is_veg: false, description: "Tender mutton with aromatic rice"},
+            {id: 103, name: "Egg Biryani", price: 200, img: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=500", is_veg: false, description: "Delicious egg biryani"}
+        ]
+    },
+    {
+        id: 2,
+        name: "Dominos Pizza",
+        rating: 4.3,
+        delivery_time: "30-35 min",
+        img: "https://images.unsplash.com/photo-1594007654729-407eedc4fe24?w=800",
+        items: [
+            {id: 201, name: "Cheese Pizza", price: 249, img: "https://images.unsplash.com/photo-1601924582975-7d1e8c3f6a4b?w=500", is_veg: true, description: "Classic cheese pizza"},
+            {id: 202, name: "Farmhouse Pizza", price: 299, img: "https://images.unsplash.com/photo-1594007654729-407eedc4fe24?w=500", is_veg: true, description: "Loaded with fresh veggies"}
+        ]
+    },
+    {
+        id: 3,
+        name: "Burger King",
+        rating: 4.2,
+        delivery_time: "20-25 min",
+        img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800",
+        items: [
+            {id: 301, name: "Chicken Burger", price: 150, img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500", is_veg: false, description: "Crispy chicken patty"},
+            {id: 302, name: "Veg Burger", price: 120, img: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=500", is_veg: true, description: "Fresh veggie burger"}
+        ]
+    },
+    {
+        id: 4,
+        name: "Pizza Hut",
+        rating: 4.4,
+        delivery_time: "25-30 min",
+        img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800",
+        items: [
+            {id: 401, name: "Pepperoni Pizza", price: 399, img: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=500", is_veg: false, description: "Classic pepperoni"},
+            {id: 402, name: "Margherita Pizza", price: 299, img: "https://images.unsplash.com/photo-1574071318508-1c2c8e963c3c?w=500", is_veg: true, description: "Simple and delicious"}
+        ]
+    }
+];
+
+// Cart management
+let cart = [];
+
+// Load cart from localStorage
+function loadCart() {
+    const savedCart = localStorage.getItem('zestio_cart');
+    if (savedCart) {
+        cart = JSON.parse(savedCart);
+        updateCartCount();
+    }
+}
+
+// Save cart to localStorage
+function saveCart() {
+    localStorage.setItem('zestio_cart', JSON.stringify(cart));
+    updateCartCount();
+    
+    // Sync with backend if user is logged in
+    {% if current_user.is_authenticated %}
+    syncCartWithBackend();
+    {% endif %}
+}
+
+// Update cart count display
+function updateCartCount() {
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const cartCountElements = document.querySelectorAll('.cart-count');
+    cartCountElements.forEach(el => {
+        if (el) el.textContent = totalItems;
+    });
+}
+
+// Add to cart
+function addToCart(item, restaurantName) {
+    const existingItem = cart.find(cartItem => cartItem.id === item.id);
+    
+    if (existingItem) {
+        existingItem.quantity += 1;
+    } else {
+        cart.push({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            quantity: 1,
+            restaurant: restaurantName,
+            img: item.img
+        });
+    }
+    
+    saveCart();
+    showNotification(`${item.name} added to cart!`, 'success');
+}
+
+// Show notification
+function showNotification(message, type = 'success') {
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${type === 'success' ? '#4caf50' : '#f44336'};
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        z-index: 9999;
+        animation: slideIn 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    `;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => notification.remove(), 300);
+    }, 2000);
+}
+
+// Search restaurants
+function searchRestaurants() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    
+    if (!searchTerm) {
+        showRestaurants();
+        return;
+    }
+    
+    const filteredRestaurants = restaurants.filter(restaurant => 
+        restaurant.name.toLowerCase().includes(searchTerm) ||
+        restaurant.items.some(item => item.name.toLowerCase().includes(searchTerm))
+    );
+    
+    let html = `<div class="restaurant-cards">`;
+    
+    if (filteredRestaurants.length === 0) {
+        html += `<div class="no-results">No restaurants found for "${searchTerm}"</div>`;
+    } else {
+        filteredRestaurants.forEach((res, i) => {
+            const originalIndex = restaurants.findIndex(r => r.id === res.id);
+            html += `
+                <div class="restaurant-card" onclick="openRestaurant(${originalIndex})">
+                    <img src="${res.img}" alt="${res.name}">
+                    <div class="restaurant-info">
+                        <h3>${res.name}</h3>
+                        <div class="rating">⭐ ${res.rating}</div>
+                        <div class="delivery-time">🚚 ${res.delivery_time}</div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+    
+    html += `</div>`;
+    document.getElementById("app").innerHTML = html;
+}
+
+// Show restaurants list
+function showRestaurants() {
+    let html = `<div class="restaurant-cards">`;
+    
+    restaurants.forEach((res, i) => {
+        html += `
+            <div class="restaurant-card" onclick="openRestaurant(${i})">
+                <img src="${res.img}" alt="${res.name}">
+                <div class="restaurant-info">
+                    <h3>${res.name}</h3>
+                    <div class="rating">⭐ ${res.rating}</div>
+                    <div class="delivery-time">🚚 ${res.delivery_time}</div>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += `</div>`;
+    document.getElementById("app").innerHTML = html;
+}
+
+// Open restaurant menu
+function openRestaurant(index) {
+    let res = restaurants[index];
+    
+    let html = `
+        <button class="back-button" onclick="showRestaurants()">
+            ← Back to Restaurants
+        </button>
+        <div style="padding: 10px;">
+            <h2>${res.name}</h2>
+            <div class="rating">⭐ ${res.rating} | 🚚 ${res.delivery_time}</div>
+        </div>
+        <div class="menu-items">
+    `;
+    
+    res.items.forEach(item => {
+        html += `
+            <div class="menu-card">
+                <img src="${item.img}" alt="${item.name}">
+                <div class="menu-info">
+                    <h4>${item.name}</h4>
+                    <p style="color: #666; font-size: 12px;">${item.description}</p>
+                    <div class="price">₹${item.price}</div>
+                    <div style="margin-bottom: 8px;">
+                        ${item.is_veg ? 
+                            '<span style="color: green;">🟢 Pure Veg</span>' : 
+                            '<span style="color: red;">🔴 Non-Veg</span>'}
+                    </div>
+                    <button class="add-to-cart-btn" onclick='addToCart(${JSON.stringify(item).replace(/'/g, "\\'")}, "${res.name}")'>
+                        Add to Cart 🛒
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += `</div>`;
+    document.getElementById("app").innerHTML = html;
+    
+    // Clear search input if exists
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+        searchInput.value = '';
+    }
+}
+
+// Sync cart with Flask backend
+async function syncCartWithBackend() {
+    if (cart.length === 0) return;
+    
+    try {
+        const response = await fetch('/api/sync-cart', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ cart: cart })
+        });
+        
+        if (response.ok) {
+            console.log('Cart synced with server');
+        }
+    } catch (error) {
+        console.error('Error syncing cart:', error);
+    }
+}
+
+// Load cart from backend if user is logged in
+async function loadCartFromBackend() {
+    {% if current_user.is_authenticated %}
+    try {
+        const response = await fetch('/api/get-cart');
+        if (response.ok) {
+            const data = await response.json();
+            if (data.cart && data.cart.length > 0) {
+                cart = data.cart;
+                saveCart();
+                updateCartCount();
+            }
+        }
+    } catch (error) {
+        console.error('Error loading cart from backend:', error);
+    }
+    {% endif %}
+}
+
+// Checkout function
+function checkout() {
+    if (cart.length === 0) {
+        showNotification('Your cart is empty!', 'error');
+        return;
+    }
+    
+    {% if current_user.is_authenticated %}
+        // Save cart before checkout
+        saveCart();
+        window.location.href = '{{ url_for("cart") }}';
+    {% else %}
+        showNotification('Please login to checkout', 'error');
+        setTimeout(() => {
+            // Save current cart to localStorage before redirect
+            saveCart();
+            window.location.href = '{{ url_for("login") }}?next={{ url_for("zestio") }}';
+        }, 1500);
+    {% endif %}
+}
+
+// Initialize
+loadCart();
+loadCartFromBackend();
+showRestaurants();
+
+// Sync cart every 30 seconds if user is logged in
+{% if current_user.is_authenticated %}
+setInterval(syncCartWithBackend, 30000);
+{% endif %}
+
+// Expose functions globally
+window.addToCart = addToCart;
+window.openRestaurant = openRestaurant;
+window.showRestaurants = showRestaurants;
+window.checkout = checkout;
+window.searchRestaurants = searchRestaurants;
+</script>
+{% endblock %}

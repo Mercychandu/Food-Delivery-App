@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+
+{% block title %}My Wishlist - FoodDelivery{% endblock %}
+
+{% block content %}
+<style>
+    .wishlist-header {
+        background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%);
+        color: white;
+        padding: 40px 0;
+        border-radius: 0 0 20px 20px;
+        margin-bottom: 30px;
+    }
+    
+    .wishlist-item {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .wishlist-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .item-image {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+    
+    .btn-wishlist-remove {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 5px 15px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+    
+    .btn-wishlist-remove:hover {
+        background: #c82333;
+    }
+    
+    .btn-add-cart {
+        background: #ff4757;
+        color: white;
+        border: none;
+        padding: 5px 15px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+    
+    .btn-add-cart:hover {
+        background: #e63e4e;
+    }
+    
+    .empty-wishlist {
+        text-align: center;
+        padding: 80px 20px;
+        background: white;
+        border-radius: 15px;
+    }
+    
+    .empty-wishlist i {
+        font-size: 64px;
+        color: #ff4757;
+        margin-bottom: 20px;
+    }
+    
+    .toast-notification {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        z-index: 9999;
+        transform: translateX(400px);
+        transition: transform 0.3s ease;
+    }
+    
+    .toast-notification.show {
+        transform: translateX(0);
+    }
+    
+    .toast-content {
+        background: white;
+        border-radius: 8px;
+        padding: 12px 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .toast-success {
+        border-left: 4px solid #28a745;
+    }
+    
+    .toast-error {
+        border-left: 4px solid #dc3545;
+    }
+    
+    .toast-success i {
+        color: #28a745;
+    }
+    
+    .toast-error i {
+        color: #dc3545;
+    }
+</style>
+
+<div class="wishlist-header">
+    <div class="container text-center">
+        <h1 class="display-4">My Wishlist</h1>
+        <p>Items you've saved for later</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    {% if wishlist_items %}
+        {% for item in wishlist_items %}
+        <div class="wishlist-item" id="wishlist-item-{{ item.id }}" data-wishlist-id="{{ item.id }}">
+            <div class="row align-items-center">
+                <div class="col-md-1">
+                    {% if item.menu_item.is_veg %}
+                        <i class="fas fa-circle" style="color: green;"></i>
+                    {% else %}
+                        <i class="fas fa-circle" style="color: red;"></i>
+                    {% endif %}
+                </div>
+                <div class="col-md-3">
+                    <strong>{{ item.menu_item.name }}</strong>
+                    <br>
+                    <small class="text-muted">{{ item.menu_item.restaurant.name }}</small>
+                </div>
+                <div class="col-md-2">
+                    <strong class="text-danger">₹{{ item.menu_item.price }}</strong>
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted">{{ item.menu_item.description|truncate(50) }}</small>
+                </div>
+                <div class="col-md-3 text-end">
+                    <form method="POST" action="{{ url_for('add_to_cart', item_id=item.menu_item.id) }}" style="display: inline-block;" class="add-to-cart-form">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn-add-cart">
+                            <i class="fas fa-shopping-cart"></i> Add to Cart
+                        </button>
+                    </form>
+                    <button class="btn-wishlist-remove ms-2" data-wishlist-id="{{ item.id }}" data-item-name="{{ item.menu_item.name }}">
+                        <i class="fas fa-trash"></i> Remove
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-wishlist">
+            <i class="fas fa-heart"></i>
+            <h3>Your wishlist is empty</h3>
+            <p class="text-muted">Save your favorite items to order later</p>
+            <a href="{{ url_for('restaurants') }}" class="btn btn-danger btn-lg mt-3">
+                <i class="fas fa-utensils"></i> Browse Restaurants
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    // Function to show notification
+    function showNotification(message, type) {
+        type = type || 'success';
+        var oldToasts = document.querySelectorAll('.toast-notification');
+        for (var i = 0; i < oldToasts.length; i++) {
+            oldToasts[i].remove();
+        }
+        
+        var toast = document.createElement('div');
+        toast.className = 'toast-notification toast-' + type;
+        var iconClass = (type === 'success') ? 'fa-check-circle' : 'fa-exclamation-circle';
+        toast.innerHTML = '<div class="toast-content"><i class="fas ' + iconClass + '"></i><span>' + message + '</span></div>';
+        document.body.appendChild(toast);
+        
+        setTimeout(function() {
+            toast.classList.add('show');
+        }, 100);
+        
+        setTimeout(function() {
+            toast.classList.remove('show');
+            setTimeout(function() {
+                toast.remove();
+            }, 300);
+        }, 3000);
+    }
+    
+    // Add event listeners when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add event listeners to all remove buttons
+        var removeButtons = document.querySelectorAll('.btn-wishlist-remove');
+        for (var i = 0; i < removeButtons.length; i++) {
+            removeButtons[i].addEventListener('click', function(e) {
+                var button = e.currentTarget;
+                var wishlistId = button.getAttribute('data-wishlist-id');
+                var itemName = button.getAttribute('data-item-name');
+                removeFromWishlist(wishlistId, itemName);
+            });
+        }
+        
+        // Add event listeners to add to cart forms
+        var addToCartForms = document.querySelectorAll('.add-to-cart-form');
+        for (var i = 0; i < addToCartForms.length; i++) {
+            addToCartForms[i].addEventListener('submit', function(e) {
+                e.preventDefault();
+                var form = e.currentTarget;
+                var formData = new FormData(form);
+                var actionUrl = form.getAttribute('action');
+                
+                fetch(actionUrl, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(function(response) {
+                    return response.json();
+                })
+                .then(function(data) {
+                    if (data.success) {
+                        showNotification(data.message, 'success');
+                        updateCartCount();
+                    } else {
+                        showNotification('Failed to add item', 'error');
+                    }
+                })
+                .catch(function(error) {
+                    console.error('Error:', error);
+                    showNotification('Error adding to cart', 'error');
+                });
+            });
+        }
+    });
+    
+    // Remove from wishlist function
+    function removeFromWishlist(wishlistId, itemName) {
+        var confirmMessage = 'Remove ' + (itemName || 'this item') + ' from wishlist?';
+        if (confirm(confirmMessage)) {
+            var wishlistItem = document.getElementById('wishlist-item-' + wishlistId);
+            
+            fetch('/remove-from-wishlist/' + wishlistId, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                if (data.success) {
+                    if (wishlistItem) {
+                        wishlistItem.style.animation = 'slideOut 0.3s ease forwards';
+                        setTimeout(function() {
+                            wishlistItem.remove();
+                            var remainingItems = document.querySelectorAll('.wishlist-item').length;
+                            if (remainingItems === 0) {
+                                window.location.reload();
+                            }
+                        }, 300);
+                    }
+                    showNotification((itemName || 'Item') + ' removed from wishlist', 'success');
+                } else {
+                    showNotification('Failed to remove item', 'error');
+                }
+            })
+            .catch(function(error) {
+                console.error('Error:', error);
+                showNotification('Error removing item', 'error');
+            });
+        }
+    }
+    
+    // Update cart count function
+    function updateCartCount() {
+        fetch('/api/cart-count')
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                var cartCountElements = document.querySelectorAll('.cart-badge, #cartCount');
+                for (var i = 0; i < cartCountElements.length; i++) {
+                    if (cartCountElements[i]) {
+                        cartCountElements[i].textContent = data.count;
+                    }
+                }
+            })
+            .catch(function(error) {
+                console.error('Error:', error);
+            });
+    }
+    
+    // Add animation style
+    var style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(-100%);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+{% endblock %}

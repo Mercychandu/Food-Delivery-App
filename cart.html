@@ -1,0 +1,491 @@
+{% extends "base.html" %}
+
+{% block title %}Your Cart - FoodDelivery{% endblock %}
+
+{% block content %}
+<style>
+    .cart-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .cart-header {
+        background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+    }
+    
+    .cart-item {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .cart-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    
+    .item-name {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .item-price {
+        color: #ff4757;
+        font-weight: bold;
+        font-size: 18px;
+    }
+    
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .quantity-btn {
+        background: #f0f0f0;
+        border: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .quantity-btn:hover {
+        background: #ff4757;
+        color: white;
+    }
+    
+    .quantity-input {
+        width: 50px;
+        text-align: center;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 5px;
+    }
+    
+    .remove-btn {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .remove-btn:hover {
+        background: #c82333;
+    }
+    
+    .summary-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        position: sticky;
+        top: 20px;
+    }
+    
+    .empty-cart {
+        text-align: center;
+        padding: 60px;
+        background: white;
+        border-radius: 15px;
+    }
+    
+    .toast-notification {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        z-index: 9999;
+        transform: translateX(400px);
+        transition: transform 0.3s ease;
+    }
+    
+    .toast-notification.show {
+        transform: translateX(0);
+    }
+    
+    .toast-content {
+        background: white;
+        border-radius: 8px;
+        padding: 12px 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .toast-success {
+        border-left: 4px solid #28a745;
+    }
+    
+    .toast-error {
+        border-left: 4px solid #dc3545;
+    }
+    
+    .toast-success i {
+        color: #28a745;
+    }
+    
+    .toast-error i {
+        color: #dc3545;
+    }
+</style>
+
+<div class="cart-container">
+    <div class="cart-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="display-4">Your Cart</h1>
+                <p class="lead">Review your items before checkout</p>
+            </div>
+            {% if cart_items %}
+            <div>
+                <button class="btn btn-outline-light" id="clearCartBtn">
+                    <i class="fas fa-trash-alt"></i> Clear All
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if cart_items %}
+    <div class="row">
+        <div class="col-lg-8">
+            <div id="cart-items-container">
+                {% for item in cart_items %}
+                <div class="cart-item" id="cart-item-{{ item.id }}" data-cart-id="{{ item.id }}">
+                    <div class="row align-items-center">
+                        <div class="col-md-1">
+                            {% if item.menu_item.is_veg %}
+                                <i class="fas fa-circle" style="color: green; font-size: 12px;"></i>
+                            {% else %}
+                                <i class="fas fa-circle" style="color: red; font-size: 12px;"></i>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-5">
+                            <div class="item-name">{{ item.menu_item.name }}</div>
+                            <div class="text-muted small">{{ item.menu_item.description|truncate(60) }}</div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="item-price">₹{{ item.menu_item.price }}</div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="quantity-control">
+                                <button class="quantity-btn minus-btn" data-cart-id="{{ item.id }}" data-current-qty="{{ item.quantity }}">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <input type="number" value="{{ item.quantity }}" 
+                                       id="quantity-{{ item.id }}" 
+                                       class="quantity-input" 
+                                       min="1" 
+                                       max="10"
+                                       data-cart-id="{{ item.id }}">
+                                <button class="quantity-btn plus-btn" data-cart-id="{{ item.id }}" data-current-qty="{{ item.quantity }}">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-2 text-end">
+                            <div class="fw-bold">₹{{ item.quantity * item.menu_item.price }}</div>
+                            <button class="remove-btn mt-2" data-cart-id="{{ item.id }}" data-item-name="{{ item.menu_item.name }}">
+                                <i class="fas fa-trash-alt"></i> Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="summary-card" id="order-summary">
+                <h4 class="mb-3">Order Summary</h4>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Subtotal</span>
+                    <span id="subtotal">₹{{ subtotal }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Delivery Charge</span>
+                    <span id="delivery-charge">{% if delivery_charge > 0 %}₹{{ delivery_charge }}{% else %}FREE{% endif %}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Tax (GST 5%)</span>
+                    <span id="tax">₹{{ "%.2f"|format(tax) }}</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-3">
+                    <strong>Total</strong>
+                    <strong class="text-danger" id="total">₹{{ "%.2f"|format(total) }}</strong>
+                </div>
+                <a href="{{ url_for('checkout') }}" class="btn btn-danger w-100">
+                    <i class="fas fa-credit-card"></i> Proceed to Checkout
+                </a>
+                <a href="{{ url_for('restaurants') }}" class="btn btn-outline-danger w-100 mt-2">
+                    <i class="fas fa-utensils"></i> Add More Items
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-cart">
+        <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+        <h3>Your cart is empty</h3>
+        <p class="text-muted">Add some delicious items to your cart</p>
+        <a href="{{ url_for('restaurants') }}" class="btn btn-danger btn-lg">
+            <i class="fas fa-utensils"></i> Browse Restaurants
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Show notification function
+    function showNotification(message, type) {
+        type = type || 'success';
+        var oldToasts = document.querySelectorAll('.toast-notification');
+        for (var i = 0; i < oldToasts.length; i++) {
+            oldToasts[i].remove();
+        }
+        
+        var toast = document.createElement('div');
+        toast.className = 'toast-notification toast-' + type;
+        var iconClass = (type === 'success') ? 'fa-check-circle' : 'fa-exclamation-circle';
+        toast.innerHTML = '<div class="toast-content"><i class="fas ' + iconClass + '"></i><span>' + message + '</span></div>';
+        document.body.appendChild(toast);
+        
+        setTimeout(function() {
+            toast.classList.add('show');
+        }, 100);
+        
+        setTimeout(function() {
+            toast.classList.remove('show');
+            setTimeout(function() {
+                toast.remove();
+            }, 300);
+        }, 3000);
+    }
+    
+    // Update cart count
+    function updateCartCount() {
+        fetch('/api/cart-count')
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                var cartCountElements = document.querySelectorAll('.cart-badge, #cartCount');
+                for (var i = 0; i < cartCountElements.length; i++) {
+                    if (cartCountElements[i]) {
+                        cartCountElements[i].textContent = data.count;
+                    }
+                }
+            })
+            .catch(function(error) {
+                console.error('Error:', error);
+            });
+    }
+    
+    // Update quantity
+    function updateQuantity(cartId, quantity) {
+        var quantityInput = document.getElementById('quantity-' + cartId);
+        if (quantityInput) {
+            quantityInput.disabled = true;
+        }
+        
+        var formData = new FormData();
+        formData.append('quantity', quantity);
+        
+        fetch('/update-cart/' + cartId, {
+            method: 'POST',
+            body: formData
+        })
+        .then(function(response) {
+            if (response.ok) {
+                window.location.reload();
+            } else {
+                throw new Error('Failed to update');
+            }
+        })
+        .catch(function(error) {
+            console.error('Error:', error);
+            showNotification('Failed to update quantity', 'error');
+            if (quantityInput) {
+                quantityInput.disabled = false;
+            }
+        });
+    }
+    
+    // Remove cart item
+    function removeCartItem(cartId, itemName) {
+        var confirmMessage = itemName ? 'Remove ' + itemName + ' from cart?' : 'Remove this item from cart?';
+        if (confirm(confirmMessage)) {
+            var cartItem = document.getElementById('cart-item-' + cartId);
+            
+            fetch('/remove-cart-item/' + cartId, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                if (data.success) {
+                    showNotification((itemName || 'Item') + ' removed from cart', 'success');
+                    updateCartCount();
+                    
+                    if (cartItem) {
+                        cartItem.remove();
+                        var remainingItems = document.querySelectorAll('.cart-item').length;
+                        if (remainingItems === 0) {
+                            window.location.reload();
+                        } else {
+                            fetchCartSummary();
+                        }
+                    } else {
+                        window.location.reload();
+                    }
+                } else {
+                    showNotification('Failed to remove item', 'error');
+                }
+            })
+            .catch(function(error) {
+                console.error('Error:', error);
+                showNotification('Error removing item', 'error');
+            });
+        }
+    }
+    
+    // Clear entire cart
+    function clearAllCart() {
+        if (confirm('Are you sure you want to clear your entire cart?')) {
+            fetch('/clear-cart', {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                if (data.success) {
+                    showNotification('Cart cleared successfully', 'success');
+                    setTimeout(function() {
+                        window.location.reload();
+                    }, 500);
+                }
+            })
+            .catch(function(error) {
+                console.error('Error:', error);
+                showNotification('Failed to clear cart', 'error');
+            });
+        }
+    }
+    
+    // Fetch cart summary
+    function fetchCartSummary() {
+        fetch('/api/cart-summary')
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                var subtotalEl = document.getElementById('subtotal');
+                var deliveryEl = document.getElementById('delivery-charge');
+                var taxEl = document.getElementById('tax');
+                var totalEl = document.getElementById('total');
+                
+                if (subtotalEl) subtotalEl.textContent = '₹' + data.subtotal;
+                if (deliveryEl) deliveryEl.textContent = data.delivery_charge > 0 ? '₹' + data.delivery_charge : 'FREE';
+                if (taxEl) taxEl.textContent = '₹' + data.tax.toFixed(2);
+                if (totalEl) totalEl.textContent = '₹' + data.total.toFixed(2);
+            })
+            .catch(function(error) {
+                console.error('Error:', error);
+            });
+    }
+    
+    // Initialize event listeners
+    document.addEventListener('DOMContentLoaded', function() {
+        // Minus buttons
+        var minusBtns = document.querySelectorAll('.minus-btn');
+        for (var i = 0; i < minusBtns.length; i++) {
+            minusBtns[i].addEventListener('click', function(e) {
+                var btn = e.currentTarget;
+                var cartId = btn.getAttribute('data-cart-id');
+                var currentQty = parseInt(btn.getAttribute('data-current-qty'));
+                if (currentQty > 1) {
+                    updateQuantity(cartId, currentQty - 1);
+                } else {
+                    removeCartItem(cartId, '');
+                }
+            });
+        }
+        
+        // Plus buttons
+        var plusBtns = document.querySelectorAll('.plus-btn');
+        for (var i = 0; i < plusBtns.length; i++) {
+            plusBtns[i].addEventListener('click', function(e) {
+                var btn = e.currentTarget;
+                var cartId = btn.getAttribute('data-cart-id');
+                var currentQty = parseInt(btn.getAttribute('data-current-qty'));
+                if (currentQty < 10) {
+                    updateQuantity(cartId, currentQty + 1);
+                } else {
+                    showNotification('Maximum quantity is 10', 'error');
+                }
+            });
+        }
+        
+        // Quantity input change
+        var quantityInputs = document.querySelectorAll('.quantity-input');
+        for (var i = 0; i < quantityInputs.length; i++) {
+            quantityInputs[i].addEventListener('change', function(e) {
+                var input = e.currentTarget;
+                var cartId = input.getAttribute('data-cart-id');
+                var newVal = parseInt(input.value);
+                if (newVal >= 1 && newVal <= 10) {
+                    updateQuantity(cartId, newVal);
+                } else if (newVal < 1) {
+                    removeCartItem(cartId, '');
+                } else {
+                    input.value = 10;
+                    updateQuantity(cartId, 10);
+                    showNotification('Maximum quantity is 10', 'error');
+                }
+            });
+        }
+        
+        // Remove buttons
+        var removeBtns = document.querySelectorAll('.remove-btn');
+        for (var i = 0; i < removeBtns.length; i++) {
+            removeBtns[i].addEventListener('click', function(e) {
+                var btn = e.currentTarget;
+                var cartId = btn.getAttribute('data-cart-id');
+                var itemName = btn.getAttribute('data-item-name');
+                removeCartItem(cartId, itemName);
+            });
+        }
+        
+        // Clear cart button
+        var clearCartBtn = document.getElementById('clearCartBtn');
+        if (clearCartBtn) {
+            clearCartBtn.addEventListener('click', function() {
+                clearAllCart();
+            });
+        }
+    });
+</script>
+{% endblock %}
